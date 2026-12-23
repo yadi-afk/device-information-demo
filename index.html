@@ -1,0 +1,122 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Device Information</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+        body {
+            background: #101820;
+            color: white;
+            font-family: Arial;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .card {
+            background: #1c2935;
+            padding: 20px;
+            margin: 15px auto;
+            border-radius: 12px;
+            max-width: 400px;
+        }
+
+        h1 {
+            color: #00e5a0;
+        }
+
+        p {
+            color: #b9c7d3;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>Device Scanner</h1>
+<p>Browser information demonstration</p>
+
+<div class="card">
+    <h3>Current Time</h3>
+    <p id="time"></p>
+</div>
+
+<div class="card">
+    <h3>Date</h3>
+    <p id="date"></p>
+</div>
+
+<div class="card">
+    <h3>Language</h3>
+    <p id="language"></p>
+</div>
+
+<div class="card">
+    <h3>Timezone</h3>
+    <p id="timezone"></p>
+</div>
+
+<div class="card">
+    <h3>Battery</h3>
+    <p id="battery">Checking...</p>
+</div>
+
+<script>
+
+function updateTime() {
+    const now = new Date();
+
+    document.getElementById("time").innerText =
+        now.toLocaleTimeString();
+
+    document.getElementById("date").innerText =
+        now.toLocaleDateString();
+}
+
+updateTime();
+setInterval(updateTime, 1000);
+
+// Detect browser language
+document.getElementById("language").innerText =
+    navigator.language;
+
+// Detect timezone
+document.getElementById("timezone").innerText =
+    Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+// Detect battery
+async function getBatteryInfo() {
+
+    if (!navigator.getBattery) {
+        document.getElementById("battery").innerText =
+            "Not supported by this browser";
+        return;
+    }
+
+    try {
+        const battery = await navigator.getBattery();
+
+        function updateBattery() {
+            document.getElementById("battery").innerText =
+                Math.round(battery.level * 100) + "% | " +
+                (battery.charging ? "Charging" : "Not charging");
+        }
+
+        updateBattery();
+
+        battery.addEventListener("levelchange", updateBattery);
+        battery.addEventListener("chargingchange", updateBattery);
+
+    } catch (error) {
+        document.getElementById("battery").innerText =
+            "Battery information unavailable";
+    }
+}
+
+getBatteryInfo();
+
+</script>
+
+</body>
+</html>
